@@ -23,10 +23,16 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Assemble portfolio pages
+        run: |
+          mkdir -p _site/riphah-documentary
+          cp -R projects/new-mobile/frontend/. _site/
+          cp -R projects/riphah-documentary/. _site/riphah-documentary/
+          touch _site/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "_site"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
