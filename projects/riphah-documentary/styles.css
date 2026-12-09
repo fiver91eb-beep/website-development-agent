@@ -49,3 +49,20 @@ body.modal-open{overflow:hidden}
 .name-confirm{background:#102d45;color:#fff}
 body.name-modal-open{overflow:hidden}
 @media(max-width:480px){.name-modal-card{padding:21px}.name-modal-card h3{font-size:23px}.name-modal-actions button{flex:1;padding:12px 8px}}
+ 
+/* Two-step upload: select first, name second, upload only on explicit tap */
+.upload-name-panel{margin-top:18px;padding:22px;border:2px solid #d0ad72;border-radius:16px;background:#fff;box-shadow:0 10px 28px #102d4510}
+.upload-name-panel[hidden]{display:none!important}
+.upload-name-heading{font-size:20px;font-weight:800;color:#102d45;margin-bottom:6px}
+.upload-name-panel p{color:#647483;font-size:13px;line-height:1.6}
+.upload-name-panel label{display:block;font-size:13px;font-weight:700;color:#243b4d;margin:14px 0 7px}
+.upload-name-field{display:flex;align-items:center;gap:8px;border:1px solid #cfc6b8;border-radius:11px;padding:0 12px;background:#fff}
+.upload-name-field:focus-within{border-color:#987544;box-shadow:0 0 0 3px #d0ad7233}
+.upload-name-field input{min-width:0;flex:1;border:0;outline:0;padding:14px 0;font:inherit;color:#182a3a;background:transparent}
+.upload-name-field span{color:#8b795e;font-size:13px;white-space:nowrap}
+.upload-name-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.upload-name-actions button{border:0;border-radius:10px;padding:12px 16px;font-weight:700}
+.upload-cancel{background:#f0eee9;color:#344b5c}
+.upload-name-actions button:disabled{opacity:.45;cursor:not-allowed}
+.upload-name-help{margin-bottom:0}
+@media(max-width:480px){.upload-name-panel{padding:17px}.upload-name-actions button{flex:1;padding:12px 8px}}
