@@ -44,9 +44,9 @@ function homeMarkup() {
     <h2>Riphah Sahiwal Past Papers, Quizzes & Assignments</h2>
     <p class="intro">Upload, browse, search and download shared academic documents. No account is required.</p>
     <div class="material"><div><h3>Upload Study Material</h3><p>Share past papers, quizzes, assignments and notes with fellow students.</p></div>
-      <div class="actions"><button class="primary" id="choose-upload">Upload Files ↑</button><input id="file-picker" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png"></div>
+      <div class="actions"><button class="primary" id="choose-upload">Upload Files ↑</button><button class="primary" id="browse-files">Browse / Download ↓</button><input id="file-picker" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png"></div>
     </div>
-    <div class="file-tools">
+    <div class="file-tools" id="file-tools">
       <div class="kicker">Student library</div><h2>Browse & Download Files</h2>
       <div class="file-filters">
         <input id="file-search" type="search" placeholder="Search by file name or subject..." value="${escapeHTML(searchText)}" aria-label="Search files">
@@ -71,6 +71,7 @@ function render() {
   if (page === "home") {
     app.innerHTML = homeMarkup();
     document.getElementById("choose-upload").addEventListener("click",()=>document.getElementById("file-picker").click());
+    document.getElementById("browse-files").addEventListener("click",()=>document.getElementById("file-tools")?.scrollIntoView({behavior:"smooth"}));
     document.getElementById("file-picker").addEventListener("change",uploadSelectedFiles);
     document.getElementById("file-search").addEventListener("input",e=>{searchText=e.target.value;renderFileList();});
     document.getElementById("category-filter").addEventListener("change",e=>{selectedCategory=e.target.value;renderFileList();});
