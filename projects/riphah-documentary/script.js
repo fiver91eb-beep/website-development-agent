@@ -121,12 +121,12 @@ const relatedTerms = {
 };
 function searchScore(file, query) {
   const raw=(file.name||"").toLowerCase();
-  const clean=raw.replace(/^\\[[^\\]]+\\]\\s*/,"");
+  const clean=raw.replace(/^\[[^\]]+\]\s*/,"");
   const category=getCategory(file.name||"").toLowerCase();
   const q=query.toLowerCase().trim();
   if(!q)return 1;
   if(raw.includes(q)||clean.includes(q))return 100;
-  const tokens=q.split(/\\s+/).filter(Boolean), expanded=new Set(tokens);
+  const tokens=q.split(/\s+/).filter(Boolean), expanded=new Set(tokens);
   for(const [term,aliases] of Object.entries(relatedTerms)){
     if(q.includes(term)||tokens.includes(term))aliases.forEach(a=>expanded.add(a));
   }
