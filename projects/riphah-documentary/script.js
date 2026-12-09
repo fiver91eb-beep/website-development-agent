@@ -110,23 +110,68 @@ const relatedTerms = {
   "math":["mathematics","calculus","algebra","derivatives","limits"],
   "calculus":["math","derivatives","integrals","limits"],
   "mid":["midterm","mid term"],"midterm":["mid","mid term"],
-  "quiz":["quizzes","mcqs"],"assignment":["assignments","coursework"]
+  "quiz":["quizzes","mcq","mcqs"],"quizzes":["quiz","mcq","mcqs"],
+  "assignment":["assignments","coursework"],"assignments":["assignment","coursework"],
+  "final":["final exam","final paper"],"past paper":["past papers","previous paper","previous papers"]
 };
-function searchScore(file, query) {
-  const raw=(file.name||"").toLowerCase();
-  const clean=raw.replace(/^\[[^\]]+\]\s*/,"");
-  const category=getCategory(file.name||"").toLowerCase();
-  const q=query.toLowerCase().trim();
-  if(!q)return 1;
-  if(raw.includes(q)||clean.includes(q))return 100;
-  const tokens=q.split(/\s+/).filter(Boolean), expanded=new Set(tokens);
-  for(const [term,aliases] of Object.entries(relatedTerms)){
-    if(q.includes(term)||tokens.includes(term))aliases.forEach(a=>expanded.add(a));
+function normalizeSearchText(value="") {
+  return String(value).toLowerCase()
+    .replace(/^\\[[^\\]]+\\]\\s*/,"")
+    .replace(/\\.(pdf|docx?|pptx?|xlsx?|jpe?g|png)$/i,"")
+    .replace(/[^a-z0-9+#]+/g," ")
+    .trim()
+    .replace(/\\s+/g," ");
+}
+function editDistance(a,b) {
+  if(Math.abs(a.length-b.length)>1)return 2;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const row=[i];
+    for(let j=1;j<=b.length;j++){
+      row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    if(Math.min(...row)>1)return 2;
+    prev=row;
   }
-  const haystack=raw+" "+category;
-  let score=0;
-  for(const term of expanded)if(term.length>1&&haystack.includes(term))score+=term.includes(" ")?5:3;
-  if(tokens.length&&tokens.every(t=>haystack.includes(t)))score+=20;
+  return prev[b.length];
+}
+function searchScore(file, query) {
+  const original=String(file.name||"");
+  const title=normalizeSearchText(original);
+  const legacyCategory=normalizeSearchText(getCategory(original));
+  const q=normalizeSearchText(query);
+  if(!q)return 1;
+  const haystack=(title+" "+legacyCategory).trim();
+  if(haystack.includes(q))return 1000+q.length;
+
+  const queryTokens=q.split(" ").filter(Boolean);
+  const titleTokens=[...new Set(haystack.split(" ").filter(Boolean))];
+  const expanded=new Set(queryTokens);
+  for(const token of queryTokens){
+    for(const [term,aliases] of Object.entries(relatedTerms)){
+      if(token===term || term.split(" ").includes(token)) aliases.forEach(alias=>{
+        normalizeSearchText(alias).split(" ").forEach(word=>expanded.add(word));
+      });
+    }
+  }
+
+  let matched=0,score=0;
+  for(const token of expanded){
+    if(token.length<2)continue;
+    let best=0;
+    for(const word of titleTokens){
+      if(word===token){best=10;break;}
+      if(word.startsWith(token)||token.startsWith(word)){best=Math.max(best,6);continue;}
+      if(token.length>=4&&word.length>=4&&editDistance(token,word)===1)best=Math.max(best,3);
+    }
+    if(best){matched++;score+=best;}
+  }
+  const originalTokenCount=queryTokens.length;
+  const directMatches=queryTokens.filter(token=>titleTokens.some(word=>word===token||word.startsWith(token)||token.startsWith(word))).length;
+  if(directMatches===originalTokenCount)score+=originalTokenCount*12;
+  if(directMatches===0&&matched===0)return 0;
+  // Require the main words in a multi-word query to match; aliases may improve ranking but cannot create unrelated results.
+  if(originalTokenCount>1&&directMatches<originalTokenCount)return 0;
   return score;
 }
 function previewFile(file) {
