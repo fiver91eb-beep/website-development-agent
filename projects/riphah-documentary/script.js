@@ -226,7 +226,22 @@ async function uploadSelectedFiles(event) {
       alert("File type not allowed: " + file.name);
       continue;
     }
-    if (status) status.textContent = "Uploading " + file.name + "…";
+
+    // Ask for a searchable document title before uploading; keep the original extension.
+    const originalTitle = file.name.replace(/\\.[^.]+$/, "");
+    const enteredTitle = window.prompt("Upload se pehle document ka naam likhein:", originalTitle);
+    if (enteredTitle === null) continue;
+    const cleanTitle = enteredTitle.trim().replace(/[\\\\/:*?"<>|]+/g, " ").replace(/\\s+/g, " ");
+    if (!cleanTitle) {
+      alert("Document ka naam khali nahi ho sakta. File dobara select karke naam likhein.");
+      continue;
+    }
+    const namedFile = new File([file], cleanTitle + "." + extension, {
+      type: file.type,
+      lastModified: file.lastModified
+    });
+
+    if (status) status.textContent = "Uploading " + namedFile.name + "…";
     try {
       const fileId = ID.unique();
       if (typeof fileId !== "string" || !fileId.trim()) {
@@ -235,14 +250,14 @@ async function uploadSelectedFiles(event) {
       await storage.createFile(
         BUCKET_ID,
         fileId,
-        file,
+        namedFile,
         [
           Permission.read(Role.any()),
           Permission.delete(Role.any())
         ]
       );
     } catch (error) {
-      alert("Upload failed for " + file.name + ": " + (error.message || "Check Appwrite permissions."));
+      alert("Upload failed for " + namedFile.name + ": " + (error.message || "Check Appwrite permissions."));
     }
   }
   input.value = "";
