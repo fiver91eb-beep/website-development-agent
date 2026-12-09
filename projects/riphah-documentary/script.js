@@ -45,7 +45,7 @@ function homeMarkup() {
     <h2>Riphah Sahiwal Past Papers, Quizzes & Assignments</h2>
     <p class="intro">Upload, browse, search and download shared academic documents. No account is required.</p>
     <div class="material"><div><h3>Upload Study Material</h3><p>Share past papers, quizzes, assignments and notes with fellow students.</p></div>
-      <div class="actions"><button class="primary" id="choose-upload">Select Document ↑</button><button class="primary" id="browse-files">Browse / Download ↓</button><input id="file-picker" type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png"></div>
+      <div class="actions"><button class="primary" id="choose-upload">Upload ↑</button><button class="primary" id="browse-files">Browse / Download ↓</button><input id="file-picker" type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png"></div>
     </div>
     <div class="upload-name-panel" id="upload-name-panel" hidden>
       <div class="upload-name-heading">Name your document</div>
