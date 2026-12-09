@@ -49,7 +49,7 @@ function homeMarkup() {
     <div class="file-tools" id="file-tools">
       <div class="kicker">Student library</div><h2>Browse & Download Files</h2>
       <div class="file-filters">
-        <input id="file-search" type="search" placeholder="Search by file name or subject..." value="${escapeHTML(searchText)}" aria-label="Search files">
+        <input id="file-search" type="search" placeholder="Search exact name, subject, course or related keywords..." value="${escapeHTML(searchText)}" aria-label="Search files">
         <select id="category-filter" aria-label="Filter by category">${["All",...categories].map(c=>`<option ${selectedCategory===c?"selected":""}>${c}</option>`).join("")}</select>
         <button class="primary" id="refresh-files">Refresh</button>
       </div>
@@ -102,32 +102,84 @@ async function loadFiles() {
   }
 }
 
-function renderFileList() {
-  const list = document.getElementById("file-list");
-  const status = document.getElementById("file-status");
-  if (!list || !status) return;
-  const filtered = allFiles.filter(file => {
-    const category = getCategory(file.name || "");
-    const matchesText = (file.name || "").toLowerCase().includes(searchText.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || category.toLowerCase() === selectedCategory.toLowerCase();
-    return matchesText && matchesCategory;
-  });
-  status.textContent = allFiles.length ? `${filtered.length} file(s) shown · ${allFiles.length} total` : "No files uploaded yet. Be the first to share a study document.";
-  if (!filtered.length) {
-    list.innerHTML = allFiles.length ? '<div class="empty-files">No matching files found. Try another search or category.</div>' : "";
-    return;
+const relatedTerms = {
+  "ai":["artificial intelligence","machine learning","ml","deep learning","neural network"],
+  "artificial intelligence":["ai","machine learning","ml","deep learning"],
+  "ml":["machine learning","ai","artificial intelligence"],
+  "machine learning":["ml","ai","artificial intelligence","deep learning"],
+  "dsa":["data structures","algorithms","data structure and algorithms"],
+  "data structures":["dsa","algorithms","linked list","stack","queue","tree"],
+  "pf":["programming fundamentals","programming","c++"],
+  "programming fundamentals":["pf","programming","c++"],
+  "oop":["object oriented programming","classes","inheritance","polymorphism"],
+  "object oriented programming":["oop","classes","inheritance","polymorphism"],
+  "dbms":["database","sql","db"],
+  "math":["mathematics","calculus","algebra","derivatives","limits"],
+  "calculus":["math","derivatives","integrals","limits"],
+  "mid":["midterm","mid term"],"midterm":["mid","mid term"],
+  "quiz":["quizzes","mcqs"],"assignment":["assignments","coursework"]
+};
+function searchScore(file, query) {
+  const raw=(file.name||"").toLowerCase();
+  const clean=raw.replace(/^\\[[^\\]]+\\]\\s*/,"");
+  const category=getCategory(file.name||"").toLowerCase();
+  const q=query.toLowerCase().trim();
+  if(!q)return 1;
+  if(raw.includes(q)||clean.includes(q))return 100;
+  const tokens=q.split(/\\s+/).filter(Boolean), expanded=new Set(tokens);
+  for(const [term,aliases] of Object.entries(relatedTerms)){
+    if(q.includes(term)||tokens.includes(term))aliases.forEach(a=>expanded.add(a));
   }
-  list.innerHTML = filtered.map(file => {
-    const safeName = escapeHTML(file.name || "Untitled file");
-    const category = escapeHTML(getCategory(file.name || ""));
-    return `<article class="file-card">
-      <div class="file-icon">▤</div><div class="file-info"><strong>${safeName}</strong><span>${category} · ${prettySize(file.sizeOriginal || 0)} · ${fileDate(file.$createdAt)}</span></div>
-      <div class="file-actions"><a class="download-link" href="${storage.getFileDownload(BUCKET_ID,file.$id)}" target="_blank" rel="noopener">Download ↓</a><button class="delete-file" data-id="${escapeHTML(file.$id)}" data-name="${safeName}">Delete</button></div>
-    </article>`;
-  }).join("");
-  list.querySelectorAll(".delete-file").forEach(button=>button.addEventListener("click",()=>deleteFile(button.dataset.id,button.dataset.name)));
+  const haystack=raw+" "+category;
+  let score=0;
+  for(const term of expanded)if(term.length>1&&haystack.includes(term))score+=term.includes(" ")?5:3;
+  if(tokens.length&&tokens.every(t=>haystack.includes(t)))score+=20;
+  return score;
 }
-
+function previewFile(file) {
+  const ext=(file.name||"").split(".").pop().toLowerCase();
+  const url=storage.getFileView(BUCKET_ID,file.$id);
+  let body="";
+  if(["jpg","jpeg","png","gif","webp"].includes(ext)) body='<img class="preview-image" src="'+url+'" alt="'+escapeHTML(file.name)+'">';
+  else if(ext==="pdf") body='<iframe class="preview-frame" src="'+url+'" title="'+escapeHTML(file.name)+'"></iframe>';
+  else body='<div class="preview-unavailable"><div class="preview-file-icon">▤</div><h3>Preview not available</h3><p>This file type may not display inside the browser. Download it to open it.</p><a class="download-link" href="'+storage.getFileDownload(BUCKET_ID,file.$id)+'" target="_blank" rel="noopener">Download file ↓</a></div>';
+  const modal=document.getElementById("file-preview-modal");
+  modal.querySelector(".preview-title").textContent=file.name||"Document preview";
+  modal.querySelector(".preview-content").innerHTML=body;
+  modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.classList.add("modal-open");
+}
+function closePreview(){
+  const modal=document.getElementById("file-preview-modal");if(!modal)return;
+  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");
+  modal.querySelector(".preview-content").innerHTML="";document.body.classList.remove("modal-open");
+}
+function renderFileList() {
+  const list=document.getElementById("file-list"),status=document.getElementById("file-status");
+  if(!list||!status)return;
+  const filtered=allFiles.map(file=>({file,score:searchScore(file,searchText)}))
+    .filter(x=>x.score>0&&(selectedCategory==="All"||getCategory(x.file.name||"").toLowerCase()===selectedCategory.toLowerCase()))
+    .sort((a,b)=>b.score-a.score||new Date(b.file.$createdAt)-new Date(a.file.$createdAt)).map(x=>x.file);
+  status.textContent=allFiles.length?filtered.length+" matching file(s) · "+allFiles.length+" total":"No files uploaded yet. Be the first to share a study document.";
+  if(!filtered.length){list.innerHTML=allFiles.length?'<div class="empty-files">No matching documents found. Try a subject name, abbreviation or related keyword.</div>':"";return;}
+  list.innerHTML=filtered.map(file=>{
+    const name=escapeHTML(file.name||"Untitled file"),category=escapeHTML(getCategory(file.name||"")),id=escapeHTML(file.$id);
+    return '<article class="file-card" data-open-file="'+id+'" tabindex="0" role="button" aria-label="Open '+name+'">'+
+      '<div class="file-icon">▤</div><div class="file-info"><strong>'+name+'</strong><span>'+category+' · '+prettySize(file.sizeOriginal||0)+' · '+fileDate(file.$createdAt)+'</span><small>Click to preview</small></div>'+
+      '<div class="file-actions"><a class="download-link" href="'+storage.getFileDownload(BUCKET_ID,file.$id)+'" target="_blank" rel="noopener">Download ↓</a>'+
+      '<div class="more-wrap"><button class="more-button" type="button" aria-label="More options" aria-expanded="false">•••</button><div class="more-menu"><button class="delete-file" type="button" data-id="'+id+'" data-name="'+name+'">Delete file</button></div></div></div></article>';
+  }).join("");
+  list.querySelectorAll("[data-open-file]").forEach(card=>{
+    const open=()=>{const file=allFiles.find(x=>x.$id===card.dataset.openFile);if(file)previewFile(file);};
+    card.addEventListener("click",e=>{if(e.target.closest("a,button"))return;open();});
+    card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+  });
+  list.querySelectorAll(".more-button").forEach(button=>button.addEventListener("click",e=>{
+    e.stopPropagation();const wrap=button.closest(".more-wrap");
+    list.querySelectorAll(".more-wrap.menu-open").forEach(other=>{if(other!==wrap)other.classList.remove("menu-open");});
+    wrap.classList.toggle("menu-open");button.setAttribute("aria-expanded",wrap.classList.contains("menu-open")?"true":"false");
+  }));
+  list.querySelectorAll(".delete-file").forEach(button=>button.addEventListener("click",e=>{e.stopPropagation();deleteFile(button.dataset.id,button.dataset.name);}));
+}
 async function uploadSelectedFiles(event) {
   const input = event.target;
   const files = Array.from(input.files || []);
@@ -179,4 +231,7 @@ async function deleteFile(fileId, fileName) {
   }
 }
 
+document.addEventListener("click",e=>{if(!e.target.closest(".more-wrap"))document.querySelectorAll(".more-wrap.menu-open").forEach(x=>x.classList.remove("menu-open"));if(e.target.matches("[data-close-preview]")||e.target.closest("[data-close-preview]"))closePreview();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePreview();});
+if(!document.getElementById("file-preview-modal"))document.body.insertAdjacentHTML("beforeend",'<div class="preview-modal" id="file-preview-modal" aria-hidden="true"><div class="preview-backdrop" data-close-preview></div><section class="preview-dialog" role="dialog" aria-modal="true" aria-label="File preview"><header class="preview-header"><strong class="preview-title">Document preview</strong><button class="preview-close" type="button" data-close-preview aria-label="Close preview">×</button></header><div class="preview-content"></div></section></div>');
 render();
