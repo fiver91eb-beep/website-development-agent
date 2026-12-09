@@ -1,4 +1,4 @@
-import { Client, Storage, ID, Query, Permission, Role } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
+import { Client, Storage, ID, Query, Permission, Role } from "https://cdn.jsdelivr.net/npm/appwrite@19.0.0/+esm";
 
 const APPWRITE_ENDPOINT = "https://sgp.cloud.appwrite.io/v1";
 const APPWRITE_PROJECT_ID = "6b19636c000facdae95f";
