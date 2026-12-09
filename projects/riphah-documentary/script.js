@@ -9,6 +9,7 @@ const app = document.getElementById("app");
 let page = "home";
 let allFiles = [];
 let searchText = "";
+let pendingUploadFile = null;
 let selectedCategory = "";
 
 const categories = ["Past Papers", "Midterm", "Final", "Quizzes", "Assignments", "Notes", "Other"];
@@ -44,7 +45,15 @@ function homeMarkup() {
     <h2>Riphah Sahiwal Past Papers, Quizzes & Assignments</h2>
     <p class="intro">Upload, browse, search and download shared academic documents. No account is required.</p>
     <div class="material"><div><h3>Upload Study Material</h3><p>Share past papers, quizzes, assignments and notes with fellow students.</p></div>
-      <div class="actions"><button class="primary" id="choose-upload">Upload Files ↑</button><button class="primary" id="browse-files">Browse / Download ↓</button><input id="file-picker" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png"></div>
+      <div class="actions"><button class="primary" id="choose-upload">Select Document ↑</button><button class="primary" id="browse-files">Browse / Download ↓</button><input id="file-picker" type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png"></div>
+    </div>
+    <div class="upload-name-panel" id="upload-name-panel" hidden>
+      <div class="upload-name-heading">Name your document</div>
+      <p id="selected-file-label">Selected file</p>
+      <label for="upload-document-name">Enter a clear document name</label>
+      <div class="upload-name-field"><input id="upload-document-name" type="text" placeholder="e.g. ICT Book or Quiz DSA Midterm" autocomplete="off"><span id="upload-file-extension"></span></div>
+      <div class="upload-name-actions"><button type="button" id="cancel-upload" class="upload-cancel">Cancel</button><button type="button" id="confirm-upload" class="primary" disabled>Upload Document</button></div>
+      <p class="upload-name-help">File upload tab tak start nahi hogi jab tak aap naam likh kar Upload Document na dabayein.</p>
     </div>
     <div class="file-tools" id="file-tools">
       <div class="kicker">Student library</div><h2>Browse & Download Files</h2>
@@ -66,7 +75,10 @@ function render() {
     app.innerHTML = homeMarkup();
     document.getElementById("choose-upload").addEventListener("click",()=>document.getElementById("file-picker").click());
     document.getElementById("browse-files").addEventListener("click",()=>document.getElementById("file-tools")?.scrollIntoView({behavior:"smooth"}));
-    document.getElementById("file-picker").addEventListener("change",uploadSelectedFiles);
+    document.getElementById("file-picker").addEventListener("change",handleFileSelection);
+    document.getElementById("upload-document-name").addEventListener("input",e=>{document.getElementById("confirm-upload").disabled=!e.target.value.trim();});
+    document.getElementById("confirm-upload").addEventListener("click",uploadPendingFile);
+    document.getElementById("cancel-upload").addEventListener("click",cancelPendingUpload);
     document.getElementById("file-search").addEventListener("input",e=>{searchText=e.target.value;renderFileList();});
     document.getElementById("refresh-files").addEventListener("click",loadFiles);
     renderFileList();
@@ -215,109 +227,81 @@ function renderFileList() {
   }).join("");
   list.querySelectorAll("[data-open-file]").forEach(card=>{const open=()=>{const file=allFiles.find(x=>x.$id===card.dataset.openFile);if(file)previewFile(file);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
 }
-function askDocumentName(file) {
-  return new Promise(resolve => {
-    let modal = document.getElementById("document-name-modal");
-    if (!modal) {
-      document.body.insertAdjacentHTML("beforeend", `
-        <div class="name-modal" id="document-name-modal" aria-hidden="true">
-          <div class="name-modal-backdrop"></div>
-          <section class="name-modal-card" role="dialog" aria-modal="true" aria-labelledby="document-name-heading">
-            <div class="name-modal-kicker">Before uploading</div>
-            <h3 id="document-name-heading">Document ka naam likhein</h3>
-            <p>File upload hone se pehle uska naam yahan enter karein.</p>
-            <label class="name-modal-label" for="document-custom-name">Document name</label>
-            <div class="name-input-wrap"><input id="document-custom-name" type="text" autocomplete="off" placeholder="e.g. Quiz DSA Midterm"><span id="document-name-extension"></span></div>
-            <div class="name-modal-error" id="document-name-error" role="alert"></div>
-            <div class="name-modal-actions">
-              <button type="button" class="name-cancel" id="document-name-cancel">Cancel</button>
-              <button type="button" class="name-confirm" id="document-name-confirm">Continue to upload</button>
-            </div>
-          </section>
-        </div>`);
-      modal = document.getElementById("document-name-modal");
-    }
-    const field = modal.querySelector("#document-custom-name");
-    const extensionLabel = modal.querySelector("#document-name-extension");
-    const error = modal.querySelector("#document-name-error");
-    const extension = (file.name.split(".").pop() || "").toLowerCase();
-    field.value = file.name.replace(/\\.[^.]+$/, "");
-    extensionLabel.textContent = "." + extension;
-    error.textContent = "";
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("name-modal-open");
-    const finish = value => {
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("name-modal-open");
-      document.getElementById("document-name-confirm").removeEventListener("click", confirm);
-      document.getElementById("document-name-cancel").removeEventListener("click", cancel);
-      field.removeEventListener("keydown", keydown);
-      resolve(value);
-    };
-    const confirm = () => {
-      const clean = field.value.trim().replace(/[\\\\/:*?"<>|]+/g, " ").replace(/\\s+/g, " ");
-      if (!clean) {
-        error.textContent = "Please document ka naam likhein.";
-        field.focus();
-        return;
-      }
-      finish(clean);
-    };
-    const cancel = () => finish(null);
-    const keydown = e => {
-      if (e.key === "Enter") { e.preventDefault(); confirm(); }
-      if (e.key === "Escape") { e.preventDefault(); cancel(); }
-    };
-    document.getElementById("document-name-confirm").addEventListener("click", confirm);
-    document.getElementById("document-name-cancel").addEventListener("click", cancel);
-    field.addEventListener("keydown", keydown);
-    setTimeout(() => { field.focus(); field.select(); }, 50);
-  });
+function handleFileSelection(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const extension = (file.name.split(".").pop() || "").toLowerCase();
+  if (!allowedExtensions.includes(extension)) {
+    alert("File type not allowed: " + file.name);
+    event.target.value = "";
+    return;
+  }
+  pendingUploadFile = file;
+  const panel = document.getElementById("upload-name-panel");
+  const nameField = document.getElementById("upload-document-name");
+  document.getElementById("selected-file-label").textContent = "Selected: " + file.name;
+  document.getElementById("upload-file-extension").textContent = "." + extension;
+  nameField.value = "";
+  document.getElementById("confirm-upload").disabled = true;
+  panel.hidden = false;
+  panel.scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(() => nameField.focus(), 100);
 }
 
-async function uploadSelectedFiles(event) {
-  const input = event.target;
-  const files = Array.from(input.files || []);
-  if (!files.length) return;
-  const status = document.getElementById("file-status");
-  for (const file of files) {
-    const extension = (file.name.split(".").pop() || "").toLowerCase();
-    if (!allowedExtensions.includes(extension)) {
-      alert("File type not allowed: " + file.name);
-      continue;
-    }
+function cancelPendingUpload() {
+  pendingUploadFile = null;
+  const picker = document.getElementById("file-picker");
+  if (picker) picker.value = "";
+  const panel = document.getElementById("upload-name-panel");
+  if (panel) panel.hidden = true;
+}
 
-    // Pause here until the user enters and confirms a document name.
-    const cleanTitle = await askDocumentName(file);
-    if (cleanTitle === null) continue;
-    const namedFile = new File([file], cleanTitle + "." + extension, {
-      type: file.type,
-      lastModified: file.lastModified
-    });
-
-    if (status) status.textContent = "Uploading " + namedFile.name + "…";
-    try {
-      const fileId = ID.unique();
-      if (typeof fileId !== "string" || !fileId.trim()) {
-        throw new Error("Appwrite ID.unique() did not return a valid file ID.");
-      }
-      await storage.createFile(
-        BUCKET_ID,
-        fileId,
-        namedFile,
-        [
-          Permission.read(Role.any()),
-          Permission.delete(Role.any())
-        ]
-      );
-    } catch (error) {
-      alert("Upload failed for " + namedFile.name + ": " + (error.message || "Check Appwrite permissions."));
-    }
+async function uploadPendingFile() {
+  if (!pendingUploadFile) {
+    alert("Please pehle document select karein.");
+    return;
   }
-  input.value = "";
-  await loadFiles();
+  const field = document.getElementById("upload-document-name");
+  const cleanTitle = field.value.trim().replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ");
+  if (!cleanTitle) {
+    alert("Please document ka naam likhein.");
+    field.focus();
+    return;
+  }
+  const file = pendingUploadFile;
+  const extension = (file.name.split(".").pop() || "").toLowerCase();
+  const namedFile = new File([file], cleanTitle + "." + extension, {
+    type: file.type,
+    lastModified: file.lastModified
+  });
+  const status = document.getElementById("file-status");
+  const button = document.getElementById("confirm-upload");
+  button.disabled = true;
+  button.textContent = "Uploading…";
+  if (status) status.textContent = "Uploading " + namedFile.name + "…";
+  try {
+    const fileId = ID.unique();
+    if (typeof fileId !== "string" || !fileId.trim()) {
+      throw new Error("Appwrite ID.unique() did not return a valid file ID.");
+    }
+    await storage.createFile(
+      BUCKET_ID,
+      fileId,
+      namedFile,
+      [
+        Permission.read(Role.any()),
+        Permission.delete(Role.any())
+      ]
+    );
+    if (status) status.textContent = "Uploaded: " + namedFile.name;
+    cancelPendingUpload();
+    await loadFiles();
+  } catch (error) {
+    alert("Upload failed for " + namedFile.name + ": " + (error.message || "Check Appwrite permissions."));
+    button.disabled = !field.value.trim();
+  } finally {
+    button.textContent = "Upload Document";
+  }
 }
 
 async function deleteFile(fileId, fileName) {
