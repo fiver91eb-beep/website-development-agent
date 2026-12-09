@@ -1,4 +1,4 @@
-import { Client, Storage, ID, Query, Permission, Role } from "https://cdn.jsdelivr.net/npm/appwrite@19.0.0/+esm";
+import { Client, Storage, ID, Query, Permission, Role } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
 
 const APPWRITE_ENDPOINT = "https://sgp.cloud.appwrite.io/v1";
 const APPWRITE_PROJECT_ID = "6b19636c000facdae95f";
@@ -91,7 +91,7 @@ async function loadFiles() {
   try {
     let offset = 0, files = [], pageResult;
     do {
-      pageResult = await storage.listFiles({bucketId:BUCKET_ID,queries:[Query.limit(100),Query.offset(offset)]});
+      pageResult = await storage.listFiles(BUCKET_ID,[Query.limit(100),Query.offset(offset)]);
       files = files.concat(pageResult.files || []);
       offset += (pageResult.files || []).length;
     } while ((pageResult.files || []).length === 100 && offset < (pageResult.total || 0));
@@ -122,7 +122,7 @@ function renderFileList() {
     const category = escapeHTML(getCategory(file.name || ""));
     return `<article class="file-card">
       <div class="file-icon">▤</div><div class="file-info"><strong>${safeName}</strong><span>${category} · ${prettySize(file.sizeOriginal || 0)} · ${fileDate(file.$createdAt)}</span></div>
-      <div class="file-actions"><a class="download-link" href="${storage.getFileDownload({bucketId:BUCKET_ID,fileId:file.$id})}" target="_blank" rel="noopener">Download ↓</a><button class="delete-file" data-id="${escapeHTML(file.$id)}" data-name="${safeName}">Delete</button></div>
+      <div class="file-actions"><a class="download-link" href="${storage.getFileDownload(BUCKET_ID,file.$id)}" target="_blank" rel="noopener">Download ↓</a><button class="delete-file" data-id="${escapeHTML(file.$id)}" data-name="${safeName}">Delete</button></div>
     </article>`;
   }).join("");
   list.querySelectorAll(".delete-file").forEach(button=>button.addEventListener("click",()=>deleteFile(button.dataset.id,button.dataset.name)));
@@ -151,15 +151,15 @@ async function uploadSelectedFiles(event) {
         throw new Error("Appwrite ID.unique() did not return a valid file ID.");
       }
 
-      await storage.createFile({
-        bucketId: BUCKET_ID,
-        fileId: fileId,
-        file: safeFile,
-        permissions: [
+      await storage.createFile(
+        BUCKET_ID,
+        fileId,
+        safeFile,
+        [
           Permission.read(Role.any()),
           Permission.delete(Role.any())
         ]
-      });
+      );
     } catch (error) {
       alert("Upload failed for " + file.name + ": " + (error.message || "Check Appwrite permissions."));
     }
@@ -171,7 +171,7 @@ async function uploadSelectedFiles(event) {
 async function deleteFile(fileId, fileName) {
   if (!confirm(`Delete "${fileName}" permanently? Any visitor can delete files in this public library.`)) return;
   try {
-    await storage.deleteFile({bucketId:BUCKET_ID,fileId});
+    await storage.deleteFile(BUCKET_ID,fileId);
     allFiles = allFiles.filter(file=>file.$id!==fileId);
     renderFileList();
   } catch (error) {
