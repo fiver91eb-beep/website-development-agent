@@ -215,6 +215,68 @@ function renderFileList() {
   }).join("");
   list.querySelectorAll("[data-open-file]").forEach(card=>{const open=()=>{const file=allFiles.find(x=>x.$id===card.dataset.openFile);if(file)previewFile(file);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
 }
+function askDocumentName(file) {
+  return new Promise(resolve => {
+    let modal = document.getElementById("document-name-modal");
+    if (!modal) {
+      document.body.insertAdjacentHTML("beforeend", `
+        <div class="name-modal" id="document-name-modal" aria-hidden="true">
+          <div class="name-modal-backdrop"></div>
+          <section class="name-modal-card" role="dialog" aria-modal="true" aria-labelledby="document-name-heading">
+            <div class="name-modal-kicker">Before uploading</div>
+            <h3 id="document-name-heading">Document ka naam likhein</h3>
+            <p>File upload hone se pehle uska naam yahan enter karein.</p>
+            <label class="name-modal-label" for="document-custom-name">Document name</label>
+            <div class="name-input-wrap"><input id="document-custom-name" type="text" autocomplete="off" placeholder="e.g. Quiz DSA Midterm"><span id="document-name-extension"></span></div>
+            <div class="name-modal-error" id="document-name-error" role="alert"></div>
+            <div class="name-modal-actions">
+              <button type="button" class="name-cancel" id="document-name-cancel">Cancel</button>
+              <button type="button" class="name-confirm" id="document-name-confirm">Continue to upload</button>
+            </div>
+          </section>
+        </div>`);
+      modal = document.getElementById("document-name-modal");
+    }
+    const field = modal.querySelector("#document-custom-name");
+    const extensionLabel = modal.querySelector("#document-name-extension");
+    const error = modal.querySelector("#document-name-error");
+    const extension = (file.name.split(".").pop() || "").toLowerCase();
+    field.value = file.name.replace(/\\.[^.]+$/, "");
+    extensionLabel.textContent = "." + extension;
+    error.textContent = "";
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("name-modal-open");
+    const finish = value => {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("name-modal-open");
+      document.getElementById("document-name-confirm").removeEventListener("click", confirm);
+      document.getElementById("document-name-cancel").removeEventListener("click", cancel);
+      field.removeEventListener("keydown", keydown);
+      resolve(value);
+    };
+    const confirm = () => {
+      const clean = field.value.trim().replace(/[\\\\/:*?"<>|]+/g, " ").replace(/\\s+/g, " ");
+      if (!clean) {
+        error.textContent = "Please document ka naam likhein.";
+        field.focus();
+        return;
+      }
+      finish(clean);
+    };
+    const cancel = () => finish(null);
+    const keydown = e => {
+      if (e.key === "Enter") { e.preventDefault(); confirm(); }
+      if (e.key === "Escape") { e.preventDefault(); cancel(); }
+    };
+    document.getElementById("document-name-confirm").addEventListener("click", confirm);
+    document.getElementById("document-name-cancel").addEventListener("click", cancel);
+    field.addEventListener("keydown", keydown);
+    setTimeout(() => { field.focus(); field.select(); }, 50);
+  });
+}
+
 async function uploadSelectedFiles(event) {
   const input = event.target;
   const files = Array.from(input.files || []);
@@ -227,15 +289,9 @@ async function uploadSelectedFiles(event) {
       continue;
     }
 
-    // Ask for a searchable document title before uploading; keep the original extension.
-    const originalTitle = file.name.replace(/\\.[^.]+$/, "");
-    const enteredTitle = window.prompt("Upload se pehle document ka naam likhein:", originalTitle);
-    if (enteredTitle === null) continue;
-    const cleanTitle = enteredTitle.trim().replace(/[\\\\/:*?"<>|]+/g, " ").replace(/\\s+/g, " ");
-    if (!cleanTitle) {
-      alert("Document ka naam khali nahi ho sakta. File dobara select karke naam likhein.");
-      continue;
-    }
+    // Pause here until the user enters and confirms a document name.
+    const cleanTitle = await askDocumentName(file);
+    if (cleanTitle === null) continue;
     const namedFile = new File([file], cleanTitle + "." + extension, {
       type: file.type,
       lastModified: file.lastModified
