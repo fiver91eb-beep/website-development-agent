@@ -49,8 +49,7 @@ function homeMarkup() {
     <div class="file-tools" id="file-tools">
       <div class="kicker">Student library</div><h2>Browse & Download Files</h2>
       <div class="file-filters">
-        <input id="file-search" type="search" placeholder="Choose a document type first, then search..." value="${escapeHTML(searchText)}" aria-label="Search files">
-        <select id="category-filter" aria-label="Choose document category"><option value="">Select document type</option>${categories.map(c=>`<option value="${c}" ${selectedCategory===c?"selected":""}>${c}</option>`).join("")}</select>
+        <input id="file-search" type="search" placeholder="Search quizzes, assignments, past papers..." value="${escapeHTML(searchText)}" aria-label="Search documents">
         <button class="primary" id="refresh-files">Refresh</button>
       </div>
       <p class="drive-note" id="file-status" role="status">Loading files from the student library…</p>
@@ -69,7 +68,6 @@ function render() {
     document.getElementById("browse-files").addEventListener("click",()=>document.getElementById("file-tools")?.scrollIntoView({behavior:"smooth"}));
     document.getElementById("file-picker").addEventListener("change",uploadSelectedFiles);
     document.getElementById("file-search").addEventListener("input",e=>{searchText=e.target.value;renderFileList();});
-    document.getElementById("category-filter").addEventListener("change",e=>{selectedCategory=e.target.value;renderFileList();});
     document.getElementById("refresh-files").addEventListener("click",loadFiles);
     renderFileList();
     if (!allFiles.length) loadFiles();
@@ -152,12 +150,22 @@ function closePreview(){
 function renderFileList() {
   const list=document.getElementById("file-list"),status=document.getElementById("file-status");
   if(!list||!status)return;
-  if(!selectedCategory){status.textContent="Choose a document type to see available files.";list.innerHTML="";return;}
-  const filtered=allFiles.map(file=>({file,score:searchScore(file,searchText)})).filter(x=>x.score>0&&getCategory(x.file.name||"").toLowerCase()===selectedCategory.toLowerCase()).sort((a,b)=>b.score-a.score||new Date(b.file.$createdAt)-new Date(a.file.$createdAt)).map(x=>x.file);
-  status.textContent=filtered.length?filtered.length+" document(s) found in "+selectedCategory:"No documents found in "+selectedCategory+".";
-  if(!filtered.length){list.innerHTML='<div class="empty-files">No document found. Try another search or choose a different document type.</div>';return;}
+  const query=searchText.trim();
+  const filtered=allFiles
+    .map(file=>({file,score:searchScore(file,query)}))
+    .filter(x=>x.score>0)
+    .sort((a,b)=>b.score-a.score||new Date(b.file.$createdAt)-new Date(a.file.$createdAt))
+    .map(x=>x.file);
+  status.textContent=query
+    ? (filtered.length ? filtered.length+" matching document(s) found." : "No document found.")
+    : (filtered.length ? "Showing uploaded documents. Type to search." : "No documents uploaded yet.");
+  if(!filtered.length){
+    list.innerHTML='<div class="empty-files">'+(query?'No document found. Try a different search.':'No documents uploaded yet.')+'</div>';
+    return;
+  }
   list.innerHTML=filtered.map(file=>{
-    const name=escapeHTML(file.name||"Untitled file"),id=escapeHTML(file.$id);
+    const visibleName=String(file.name||"Untitled file").replace(/^\\[[^\\]]+\\]\\s*/,"");
+    const name=escapeHTML(visibleName),id=escapeHTML(file.$id);
     return '<article class="file-card" data-open-file="'+id+'" tabindex="0" role="button" aria-label="Open '+name+'"><div class="file-icon">▤</div><div class="file-info"><strong>'+name+'</strong><span>'+prettySize(file.sizeOriginal||0)+' · '+fileDate(file.$createdAt)+'</span><small>Click to open</small></div><span class="file-open-arrow">Open ›</span></article>';
   }).join("");
   list.querySelectorAll("[data-open-file]").forEach(card=>{const open=()=>{const file=allFiles.find(x=>x.$id===card.dataset.openFile);if(file)previewFile(file);};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
@@ -166,9 +174,6 @@ async function uploadSelectedFiles(event) {
   const input = event.target;
   const files = Array.from(input.files || []);
   if (!files.length) return;
-  const category = prompt("Choose category: Past Papers, Midterm, Final, Quizzes, Assignments, Notes, or Other", "Assignments");
-  if (category === null) { input.value=""; return; }
-  const normalized = categories.find(c=>c.toLowerCase()===category.trim().toLowerCase()) || "Other";
   const status = document.getElementById("file-status");
   for (const file of files) {
     const extension = (file.name.split(".").pop() || "").toLowerCase();
@@ -176,19 +181,16 @@ async function uploadSelectedFiles(event) {
       alert("File type not allowed: " + file.name);
       continue;
     }
-    const safeFile = new File([file], `[${normalized}] ${file.name}`, {type:file.type,lastModified:file.lastModified});
     if (status) status.textContent = "Uploading " + file.name + "…";
     try {
-      // Generate a fresh Appwrite file ID before every upload.
       const fileId = ID.unique();
       if (typeof fileId !== "string" || !fileId.trim()) {
         throw new Error("Appwrite ID.unique() did not return a valid file ID.");
       }
-
       await storage.createFile(
         BUCKET_ID,
         fileId,
-        safeFile,
+        file,
         [
           Permission.read(Role.any()),
           Permission.delete(Role.any())
