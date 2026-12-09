@@ -98,7 +98,7 @@ async function loadFiles() {
     allFiles = files;
     renderFileList();
   } catch (error) {
-    if (status) status.textContent = "Could not load files. Check Appwrite bucket permissions and the website platform settings. " + (error.message || "");
+    if (status) status.textContent = "Could not load files (" + (error.code || "Appwrite error") + "): " + (error.message || "Check bucket READ permission and website platform settings.");
   }
 }
 
@@ -145,11 +145,20 @@ async function uploadSelectedFiles(event) {
     const safeFile = new File([file], `[${normalized}] ${file.name}`, {type:file.type,lastModified:file.lastModified});
     if (status) status.textContent = "Uploading " + file.name + "…";
     try {
+      // Generate a fresh Appwrite file ID before every upload.
+      const fileId = ID.unique();
+      if (typeof fileId !== "string" || !fileId.trim()) {
+        throw new Error("Appwrite ID.unique() did not return a valid file ID.");
+      }
+
       await storage.createFile({
-        bucketId:BUCKET_ID,
-        fileId:ID.unique(),
-        file:safeFile,
-        permissions:[Permission.read(Role.any()),Permission.delete(Role.any())]
+        bucketId: BUCKET_ID,
+        fileId: fileId,
+        file: safeFile,
+        permissions: [
+          Permission.read(Role.any()),
+          Permission.delete(Role.any())
+        ]
       });
     } catch (error) {
       alert("Upload failed for " + file.name + ": " + (error.message || "Check Appwrite permissions."));
