@@ -1,42 +1,52 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f8fc">
-<meta name="description" content="Ads Watch account dashboard and verified ad activity.">
-<title>Ads Watch — Dashboard</title><link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f9fc">
+<meta name="description" content="Practical beginner-friendly guides to websites, web development, digital tools and online safety.">
+<title>Digital Skills Hub — Practical Web & Technology Guides</title>
+<link rel="canonical" href="https://fiver91eb-beep.github.io/website-development-agent/projects/watching-ads-rewards/">
+<link rel="stylesheet" href="style.css">
+<!-- After AdSense approval, paste the exact AdSense code supplied in your account here. Do not invent a publisher ID. -->
 </head>
 <body>
-<div class="app-shell">
-<aside class="sidebar">
-<a class="brand" href="#"><span class="brand-mark">A</span><span>Ads Watch<small>AD ACTIVITY PORTAL</small></span></a>
-<div class="side-label">WORKSPACE</div>
-<a class="nav-item active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
-<a class="nav-item" href="#campaigns"><span class="nav-icon">▣</span> Ad campaigns</a>
-<a class="nav-item" href="#activity"><span class="nav-icon">◷</span> Activity history</a>
-<div class="side-bottom"><div class="help-card"><strong>Account status</strong><span><i class="dot"></i> Connected securely</span><small>Sign-in managed by Appwrite.</small></div><div class="side-foot">Ads Watch · Independent portal</div></div>
-</aside>
-<div class="main-area">
-<header class="topbar"><div class="crumb">Workspace <span>/</span> Overview</div><div class="top-actions"><span class="secure-label"><i class="dot"></i> Secure session</span><button class="logout" id="logoutBtn" hidden>Log out</button></div></header>
-<main id="authView" class="auth-wrap">
-<section class="auth-intro"><div class="eyebrow">YOUR AD ACTIVITY WORKSPACE</div><h1>One place for your<br><span>ad activity.</span></h1><p>Sign in to view your account, available campaigns and verified activity records. Ad content and its controls will be supplied by the connected advertising provider.</p><div class="intro-points"><span>✓ Secure account access</span><span>✓ Verified activity records</span><span>✓ Clear account history</span></div></section>
-<section class="auth-card"><div class="card-heading"><div><div class="eyebrow">WELCOME</div><h2>Access your account</h2></div><span class="lock">⌑</span></div><div class="tabs"><button class="tab active" data-tab="login">Sign in</button><button class="tab" data-tab="signup">Create account</button></div>
-<form id="authForm"><label id="nameLabel" hidden>Your name<input id="nameInput" placeholder="Your name" autocomplete="name"></label><label>Email address<input id="emailInput" type="email" placeholder="you@example.com" required autocomplete="email"></label><label>Password<input id="passwordInput" type="password" placeholder="At least 8 characters" minlength="8" required autocomplete="current-password"></label><button class="primary wide" type="submit" id="authSubmit">Sign in</button><p class="hint" id="authHint">Your account is securely managed by Appwrite. Your password is not stored in this website's code.</p></form><p id="authError" class="error" role="alert"></p></section>
-</main>
-<main id="appView" hidden>
-<section class="page-heading" id="overview"><div><div class="eyebrow">OVERVIEW</div><h1 id="welcomeTitle">Welcome back</h1><p>Here is the latest verified activity on your account.</p></div><div class="profile"><span class="avatar" id="avatar">U</span><span id="userEmail"></span></div></section>
-<div class="policy-note"><span class="note-icon">i</span><div><strong>Advertising policy notice</strong><p>This portal does not pay or reward people for viewing or clicking Google ads. Google AdSense prohibits compensated ad views and paid-to-surf traffic. AdMob is designed for mobile apps, not ordinary website ad slots.</p></div></div>
-<section class="metric-grid">
-<article class="metric"><div class="metric-top"><span>Verified ad activity</span><span class="metric-icon blue">✓</span></div><strong id="verifiedCount">0</strong><small>Provider server-verified only</small></article>
-<article class="metric"><div class="metric-top"><span>Awaiting verification</span><span class="metric-icon amber">◷</span></div><strong id="pendingCount">0</strong><small>Not counted as completed</small></article>
-<article class="metric"><div class="metric-top"><span>Account status</span><span class="metric-icon green">●</span></div><strong class="active-status">Active</strong><small>Appwrite account connected</small></article>
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark">D</span><span>Digital Skills Hub<small>LEARN • BUILD • GROW</small></span></a>
+  <nav aria-label="Main navigation"><a href="#guides">Guides</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div class="eyebrow">PRACTICAL TECHNOLOGY KNOWLEDGE</div>
+  <h1>Build your digital skills,<br><span>one clear step at a time.</span></h1>
+  <p>Beginner-friendly explanations of websites, web development and useful online tools—written to help you learn and create with confidence.</p>
+  <a class="hero-link" href="#guides">Explore the guides <span>→</span></a>
+  <div class="hero-art" aria-hidden="true"><div class="art-window"><div class="art-dots">● ● ●</div><div class="art-line long"></div><div class="art-line"></div><div class="art-card"><b>&lt;/&gt;</b><span>Make something useful</span></div></div></div>
 </section>
-<section class="section-block" id="campaigns"><div class="section-title"><div><div class="eyebrow">AD INVENTORY</div><h2>Available campaigns</h2></div><span class="status-pill"><i class="dot muted-dot"></i> Provider connection pending</span></div>
-<div class="ad-space"><div class="ad-placeholder-icon">▧</div><h3>Advertising space</h3><p>For website monetization, use approved AdSense placements on original content pages. AdMob rewarded ads belong in a mobile app and may only offer eligible in-app, non-transferable rewards. This website will not imitate an ad unit or invent view counts.</p><span class="setup-tag">Waiting for provider configuration</span></div>
+<section class="content-layout" id="guides">
+  <div class="main-content">
+    <div class="section-heading"><div><div class="eyebrow">LATEST LEARNING</div><h2>Explore our guides</h2></div><span class="section-note">Clear explanations for beginners</span></div>
+    <article class="guide-card">
+      <div class="guide-number">01</div><div><span class="category">WEB DEVELOPMENT</span><h3>How a website works: a beginner’s guide</h3>
+      <p>A website is a collection of files and services that work together. HTML describes the page structure, CSS controls its appearance, and JavaScript adds interaction. A browser requests these files from a web server and then displays the result.</p>
+      <h4>Understand the three building blocks</h4><ul><li><b>HTML:</b> defines headings, paragraphs, images, links and forms.</li><li><b>CSS:</b> controls layout, spacing, colours, typography and responsive design.</li><li><b>JavaScript:</b> responds to actions, validates input and updates page content.</li></ul>
+      <p>For a first project, create a simple page with one heading, a short introduction and a navigation link. Add CSS only after the structure is clear. Test the page at both desktop and mobile widths.</p></div>
+    </article>
+    <article class="guide-card">
+      <div class="guide-number">02</div><div><span class="category">PUBLISHING</span><h3>What to prepare before publishing a website</h3>
+      <p>Before publishing, check that every page has a clear purpose and that navigation works. Review spelling, test links, compress large images and make sure the layout is usable on a phone.</p>
+      <h4>A practical pre-launch checklist</h4><ul><li>Write original, useful content for the intended audience.</li><li>Use descriptive page titles and summaries.</li><li>Add an About page, a working Contact page and a readable Privacy Policy.</li><li>Use images you own or have permission to publish.</li><li>Test the site on more than one screen size.</li></ul>
+      <p>After launch, keep pages updated and fix broken links. Search engines may take time to discover and index new pages; publishing a site does not guarantee immediate search visibility.</p></div>
+    </article>
+    <article class="guide-card">
+      <div class="guide-number">03</div><div><span class="category">ONLINE SAFETY</span><h3>Simple ways to protect your online accounts</h3>
+      <p>Use a different strong password for each important account. A password manager can help you create and store unique passwords. Turn on two-step verification wherever it is available, especially for email and hosting accounts.</p>
+      <h4>Make account security a habit</h4><ul><li>Never share passwords or one-time verification codes.</li><li>Check the website address before entering account details.</li><li>Keep your browser, phone and computer updated.</li><li>Review account recovery details and active sessions.</li><li>Be cautious with unexpected attachments and urgent messages.</li></ul>
+      <p>If you think an account has been compromised, change its password from the official website, end unfamiliar sessions and review recovery settings.</p></div>
+    </article>
+  </div>
+  <aside class="sidebar-content"><div class="side-card"><div class="eyebrow">OUR PURPOSE</div><h3>Technology made easier</h3><p>We publish practical learning material for people who are starting their journey with websites and digital tools.</p><a href="about.html">Learn about this site →</a></div><div class="side-card soft"><div class="eyebrow">GOOD TO KNOW</div><h3>Learn at your own pace</h3><p>Start with the basics, practise each idea and build small projects as your confidence grows.</p></div></aside>
 </section>
-<section class="section-block activity-block" id="activity"><div class="section-title"><div><div class="eyebrow">ACCOUNT RECORDS</div><h2>Recent activity</h2></div><span class="small-muted">Verified records only</span></div><div class="activity-panel"><div class="activity-head"><span>Activity</span><span>Date</span><span>Status</span></div><div id="history" class="history"><div class="empty-history">No verified activity records yet.</div></div></div></section>
-<footer>Ads Watch is an independent portal and is not an official Google product.</footer>
 </main>
-</div></div><div id="toast" class="toast" role="status"></div>
-<script type="module" src="app.js"></script>
+<footer class="site-footer"><span>© 2026 Digital Skills Hub</span><div><a href="about.html">About</a><a href="privacy-policy.html">Privacy Policy</a><a href="contact.html">Contact</a></div><p>Independent educational website. Not affiliated with Google.</p></footer>
 </body></html>
