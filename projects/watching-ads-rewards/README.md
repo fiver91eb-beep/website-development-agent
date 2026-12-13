@@ -21,6 +21,5 @@ This is a starter content site, not a guarantee of AdSense approval. Add substan
 - AdSense Program policies: https://support.google.com/adsense/answer/48182
 - AdSense site approval: https://support.google.com/adsense/answer/9724
 - AdSense invalid traffic: https://support.google.com/adsense/answer/16737
-- AdSense reports: https://support.google.com/adsense/answer/983ಸ್ತಿ
 
 This is an independent website and is not an official Google product.
