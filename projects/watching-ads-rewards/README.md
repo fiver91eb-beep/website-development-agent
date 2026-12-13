@@ -1,6 +1,6 @@
-# Google Ads Watch — Appwrite-backed foundation
+# Ads Watch — Appwrite-backed dashboard
 
-This website lives in `projects/watching-ads-rewards/` in the existing repository.
+This independent ad activity portal lives in `projects/watching-ads-rewards/` in the existing repository. It is not an official Google product.
 
 ## Current setup
 
@@ -9,27 +9,26 @@ This website lives in `projects/watching-ads-rewards/` in the existing repositor
 - Table: `ad_completions`
 - Table row security: enabled; no public table permissions
 - Indexed query field: `userId`
-- Web platform hostname: `fiver91eb-beep.github.io`
 - Email/password sign-up, sign-in, session restore and logout use Appwrite Auth.
-- Dashboard reads only rows visible to the signed-in user and counts rows with status `verified`.
+- Dashboard counts only rows whose server-controlled status is `verified`.
+- Dashboard has no invented Click or Next controls. Ad content and any ad navigation must be supplied by the eligible ad provider's official ad unit.
 
-## Open the website
+## Website path
 
-GitHub Pages path:
 `https://fiver91eb-beep.github.io/website-development-agent/projects/watching-ads-rewards/`
 
-## Important: ad provider and rewards
+## Current limitations
 
-This is not yet a live ad network integration. Campaigns remain hidden until a provider and its server-side completion verification are configured. The browser must never be trusted to declare an ad view verified or to award points.
+The dashboard and account connection are in place, but no real advertising provider is connected yet. The campaign area is intentionally a provider placeholder. It does not display fake ads, generate impressions or claim real views.
 
-Do not use AdMob for cash, gift-card, transferable-token, or other cash-convertible rewards for watching ads. AdMob rewarded formats require rewards to comply with Google's policies; a server-side verification callback alone does not make a prohibited incentive model acceptable. No cash balance, payout, or withdrawal functionality is included.
+Do not use AdMob for cash, gift-card, transferable-token, or other cash-convertible rewards for watching ads. Use only an advertising provider and incentive model whose written policies explicitly permit the intended implementation. A server-side callback does not make a prohibited reward model acceptable.
 
 ## Remaining production work
 
-1. Select an ad provider and incentive model whose written policies permit the intended traffic and reward.
-2. Implement its signed server-side completion callback in a trusted Appwrite Function.
-3. Have that function validate the provider signature/event ID, prevent duplicate events, and create a row with `status: verified` and read permission for only the matching user.
-4. Add campaign management and operational monitoring.
-5. Test sign-up, sign-in, session expiry, row permissions and callback replay protection before public launch.
+1. Select and approve an ad provider / incentive model that permits the intended use.
+2. Configure its official ad unit and required app/site review.
+3. Implement the provider's signed server-side completion callback in a trusted Appwrite Function.
+4. Validate callback signatures and unique event IDs; prevent duplicate events; create verified rows with read permission only for the matching user.
+5. Test authentication, permissions, provider review and callback replay protection before public launch.
 
-Never place an Appwrite API key or server secret in browser JavaScript.
+Never put an Appwrite API key or server secret in browser JavaScript.
