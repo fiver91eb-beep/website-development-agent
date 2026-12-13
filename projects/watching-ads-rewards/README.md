@@ -15,13 +15,18 @@ This independent ad activity portal lives in `projects/watching-ads-rewards/` in
 
 ## Website path
 
-`https://fiver91eb-beep.github.io/website-development-agent/projects/watching-ads-rewards/`
+`https://fiver91eb-beep.github.io/website-development-agent/projects/watching-ads-rewards/` (the Pages workflow now copies this project into the published site).
 
 ## Current limitations
 
-The dashboard and account connection are in place, but no real advertising provider is connected yet. The campaign area is intentionally a provider placeholder. It does not display fake ads, generate impressions or claim real views.
+The dashboard and Appwrite account connection are in place, but no advertising provider is connected. The campaign area is intentionally a placeholder. It does not display fake ads, generate impressions or claim real views. Appwrite's GitHub Pages hostname is registered as a web platform.
 
-Do not use AdMob for cash, gift-card, transferable-token, or other cash-convertible rewards for watching ads. Use only an advertising provider and incentive model whose written policies explicitly permit the intended implementation. A server-side callback does not make a prohibited reward model acceptable.
+Important Google product distinction: AdMob is for monetizing mobile apps with the Google Mobile Ads SDK; it is not the ad SDK for a normal website. For website monetization, the relevant Google product is AdSense. AdSense prohibits compensating users for viewing ads and paid-to-surf traffic, and artificial impressions/clicks. For AdMob rewarded ads inside a mobile app, Google prohibits direct monetary rewards and allows only eligible rewards usable within the publisher's platform and non-transferable. See the official policies linked below.
+
+- AdSense Program policies: https://support.google.com/adsense/answer/48182
+- AdSense invalid traffic: https://support.google.com/adsense/answer/16737
+- AdMob rewarded ad rewards policy: https://support.google.com/admob/answer/7313578
+- AdMob developer platform: https://developers.google.com/admob/
 
 ## Remaining production work
 
