@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Beautiful Nature is a peaceful photo gallery featuring mountains, forests, oceans, waterfalls and the beauty of the natural world.">
+  <meta name="theme-color" content="#10251d">
+  <title>Beautiful Nature — Explore the Natural World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Beautiful Nature home"><span class="brand-mark">✳</span> beautiful<span>nature</span></a>
+    <a class="top-link" href="#gallery">Explore gallery <span>↗</span></a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow">A LITTLE ESCAPE INTO THE WILD</p>
+        <h1>Find your calm<br><em>in nature.</em></h1>
+        <p class="hero-copy">A collection of beautiful places, quiet moments and the extraordinary world around us.</p>
+        <a class="primary-link" href="#gallery">Explore photographs <span>↓</span></a>
+      </div>
+      <div class="hero-note">MOUNTAINS · FORESTS · OCEANS</div>
+    </section>
+    <section class="intro section-wrap">
+      <div><p class="eyebrow dark">THE NATURAL WORLD</p><h2>Beauty is all<br>around us.</h2></div>
+      <p class="intro-copy">Take a moment to explore landscapes from across the world. Open any photograph to see it in a larger view, then download it for personal use where the image licence permits.</p>
+    </section>
+    <section class="gallery-section section-wrap" id="gallery">
+      <div class="section-heading"><div><p class="eyebrow dark">THE PHOTO COLLECTION</p><h2>Explore the gallery</h2></div><span class="photo-count">08 PHOTOGRAPHS</span></div>
+      <div class="filters" role="group" aria-label="Filter photographs">
+        <button class="filter active" data-filter="all">All places</button>
+        <button class="filter" data-filter="mountains">Mountains</button>
+        <button class="filter" data-filter="forests">Forests</button>
+        <button class="filter" data-filter="water">Water & coast</button>
+      </div>
+      <div class="gallery" id="galleryGrid">
+        <article class="photo-card tall" data-category="mountains"><button class="photo-open" data-index="0" aria-label="Open mountain lake photograph"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=85" alt="Mountain lake surrounded by green hills" loading="lazy"><span class="photo-overlay"><span>01 / MOUNTAINS</span><strong>Where the earth meets the sky</strong><small>Open photograph ↗</small></span></button></article>
+        <article class="photo-card" data-category="forests"><button class="photo-open" data-index="1" aria-label="Open forest photograph"><img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=85" alt="Sunlight filtering through a green forest" loading="lazy"><span class="photo-overlay"><span>02 / FORESTS</span><strong>A quiet woodland</strong><small>Open photograph ↗</small></span></button></article>
+        <article class="photo-card" data-category="water"><button class="photo-open" data-index="2" aria-label="Open ocean photograph"><img src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=85" alt="Blue ocean waves rolling toward the shore" loading="lazy"><span class="photo-overlay"><span>03 / WATER & COAST</span><strong>Rhythm of the ocean</strong><small>Open photograph ↗</small></span></button></article>
+        <article class="photo-card" data-category="mountains"><button class="photo-open" data-index="3" aria-label="Open snowy mountain photograph"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85" alt="Snow covered mountain peaks" loading="lazy"><span class="photo-overlay"><span>04 / MOUNTAINS</span><strong>Above the clouds</strong><small>Open photograph ↗</small></span></button></article>
+        <article class="photo-card" data-category="forests"><button class="photo-open" data-index="4" aria-label="Open green nature photograph"><img src="https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=85" alt="Deep green woodland trail" loading="lazy"><span class="photo-overlay"><span>05 / FORESTS</span><strong>Into the green</strong><small>Open photograph ↗</small></span></button></article>
+        <article class="photo-card" data-category="water"><button class="photo-open" data-index="5" aria-label="Open waterfall photograph"><img src="https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=85" alt="Waterfall flowing through a rocky landscape" loading="lazy"><span class="photo-overlay"><span>06 / WATER & COAST</span><strong>Nature in motion</strong><small>Open photograph ↗</small></span></button></article>
+        <article class="photo-card" data-category="mountains"><button class="photo-open" data-index="6" aria-label="Open mountain valley photograph"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=85" alt="Mountain valley reflected in a clear lake" loading="lazy"><span class="photo-overlay"><span>07 / MOUNTAINS</span><strong>A world of stillness</strong><small>Open photograph ↗</small></span></button></article>
+        <article class="photo-card" data-category="water"><button class="photo-open" data-index="7" aria-label="Open tropical beach photograph"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85" alt="Tropical beach with turquoise water" loading="lazy"><span class="photo-overlay"><span>08 / WATER & COAST</span><strong>Where the sea begins</strong><small>Open photograph ↗</small></span></button></article>
+      </div>
+    </section>
+    <section class="quote-band"><p class="eyebrow">SLOW DOWN. LOOK CLOSER.</p><h2>“The earth has music<br>for those who listen.”</h2><span>— A MOMENT IN NATURE</span></section>
+    <section class="about section-wrap"><div><p class="eyebrow dark">ABOUT THIS GALLERY</p><h2>Made for curious<br>nature lovers.</h2></div><p>Beautiful Nature is a simple photo gallery celebrating landscapes, wildlife habitats and the peaceful details of the outdoors. Browse the collection freely, discover new places and enjoy the view.</p></section>
+    <!-- Add the official AdSense site verification and ad-unit code here only after Google approves the site. Keep ads clearly separate from photographs and download controls. -->
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">✳</span> beautiful<span>nature</span></a><p>A quiet corner of the natural world.</p><a href="privacy.html">Privacy policy</a><small>© <span id="year"></span> Beautiful Nature</small></footer>
+  <dialog class="viewer" id="viewer" aria-label="Photograph viewer">
+    <button class="close-viewer" id="closeViewer" aria-label="Close photograph">×</button>
+    <button class="viewer-arrow prev" id="prevPhoto" aria-label="Previous photograph">‹</button>
+    <figure><img id="viewerImage" alt=""><figcaption><span id="viewerCaption"></span><a id="downloadPhoto" href="#" target="_blank" rel="noopener">Open original image ↗</a></figcaption></figure>
+    <button class="viewer-arrow next" id="nextPhoto" aria-label="Next photograph">›</button>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
