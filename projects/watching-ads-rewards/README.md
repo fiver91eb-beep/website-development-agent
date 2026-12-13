@@ -1,39 +1,26 @@
-# Ads Watch — Appwrite-backed dashboard
+# Digital Skills Hub
 
-This independent ad activity portal lives in `projects/watching-ads-rewards/` in the existing repository. It is not an official Google product.
+A public, static educational website in the existing repository. It opens directly with no sign-in, sign-up, user accounts, or visitor reward system.
 
-## Current setup
+## Pages
+- `index.html`: homepage and original beginner guides
+- `about.html`: website purpose and editorial approach
+- `privacy-policy.html`: privacy and advertising disclosure
+- `contact.html`: contact information placeholder (must be replaced with a real email address controlled by the site owner before applying for AdSense)
+- `style.css`: responsive design
 
-- Appwrite project: `watchloop-ads` (region: `sgp`)
-- Database: `adsdb`
-- Table: `ad_completions`
-- Table row security: enabled; no public table permissions
-- Indexed query field: `userId`
-- Email/password sign-up, sign-in, session restore and logout use Appwrite Auth.
-- Dashboard counts only rows whose server-controlled status is `verified`.
-- Dashboard has no invented Click or Next controls. Ad content and any ad navigation must be supplied by the eligible ad provider's official ad unit.
+## AdSense setup
+The site does not currently contain a live AdSense ad unit. The owner must first apply to Google AdSense, add and verify the site in the AdSense account, and wait for Google's review. After approval, copy the exact ad code and publisher ID supplied by Google into the website as instructed by AdSense. Do not invent an ad client ID or use another publisher's code.
 
-## Website path
+AdSense does not provide a publisher callback that certifies that an individual visitor watched an ad to completion. Use AdSense reports for Google-reported metrics such as impressions, clicks and estimated earnings. Do not create a fake "verified views" counter, ask visitors to view/click ads, or arrange traffic to inflate impressions.
 
-`https://fiver91eb-beep.github.io/website-development-agent/projects/watching-ads-rewards/` (the Pages workflow now copies this project into the published site).
+## Important before applying
+This is a starter content site, not a guarantee of AdSense approval. Add substantial original and useful material, verify all information, replace the contact email placeholder, test all links and ensure the privacy disclosures match the actual services and consent requirements used by the site. A few sample articles and policy pages alone do not guarantee approval.
 
-## Current limitations
-
-The dashboard and Appwrite account connection are in place, but no advertising provider is connected. The campaign area is intentionally a placeholder. It does not display fake ads, generate impressions or claim real views. Appwrite's GitHub Pages hostname is registered as a web platform.
-
-Important Google product distinction: AdMob is for monetizing mobile apps with the Google Mobile Ads SDK; it is not the ad SDK for a normal website. For website monetization, the relevant Google product is AdSense. AdSense prohibits compensating users for viewing ads and paid-to-surf traffic, and artificial impressions/clicks. For AdMob rewarded ads inside a mobile app, Google prohibits direct monetary rewards and allows only eligible rewards usable within the publisher's platform and non-transferable. See the official policies linked below.
-
+## Official Google documentation
 - AdSense Program policies: https://support.google.com/adsense/answer/48182
+- AdSense site approval: https://support.google.com/adsense/answer/9724
 - AdSense invalid traffic: https://support.google.com/adsense/answer/16737
-- AdMob rewarded ad rewards policy: https://support.google.com/admob/answer/7313578
-- AdMob developer platform: https://developers.google.com/admob/
+- AdSense reports: https://support.google.com/adsense/answer/983ಸ್ತಿ
 
-## Remaining production work
-
-1. Select and approve an ad provider / incentive model that permits the intended use.
-2. Configure its official ad unit and required app/site review.
-3. Implement the provider's signed server-side completion callback in a trusted Appwrite Function.
-4. Validate callback signatures and unique event IDs; prevent duplicate events; create verified rows with read permission only for the matching user.
-5. Test authentication, permissions, provider review and callback replay protection before public launch.
-
-Never put an Appwrite API key or server secret in browser JavaScript.
+This is an independent website and is not an official Google product.
