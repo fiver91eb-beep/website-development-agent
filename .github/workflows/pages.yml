@@ -25,9 +25,10 @@ jobs:
           enablement: true
       - name: Assemble portfolio pages
         run: |
-          mkdir -p _site/riphah-documentary
+          mkdir -p _site/riphah-documentary _site/projects/watching-ads-rewards
           cp -R projects/new-mobile/frontend/. _site/
           cp -R projects/riphah-documentary/. _site/riphah-documentary/
+          cp -R projects/watching-ads-rewards/. _site/projects/watching-ads-rewards/
           touch _site/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
