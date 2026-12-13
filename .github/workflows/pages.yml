@@ -25,6 +25,7 @@ jobs:
           enablement: true
       - name: Assemble portfolio pages
         run: |
+          # Publish the Ads Watch project at its repository path.
           mkdir -p _site/riphah-documentary _site/projects/watching-ads-rewards
           cp -R projects/new-mobile/frontend/. _site/
           cp -R projects/riphah-documentary/. _site/riphah-documentary/
