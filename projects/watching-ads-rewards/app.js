@@ -1,16 +1,150 @@
-const $=s=>document.querySelector(s), KEY='watchloop_demo_v1';let mode='login',user=null,admin=false;
-const seed={users:[],activities:[],requests:[],balance:0};
-function db(){try{return {...seed,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...seed}}}function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
-function setMode(m){mode=m;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===m));$('#nameInput').parentElement.hidden=m==='login';$('#authSubmit').textContent=m==='login'?'Sign in':'Create demo account';$('#passwordInput').autocomplete=m==='login'?'current-password':'new-password'}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.tab)));setMode('login');
-$('#authForm').addEventListener('submit',e=>{e.preventDefault();const email=$('#emailInput').value.trim().toLowerCase(),pass=$('#passwordInput').value,name=$('#nameInput').value.trim()||email.split('@')[0];if(mode==='signup'){const d=db();if(d.users.some(u=>u.email===email))return toast('Account already exists in this browser.');d.users.push({email,pass,name});save(d);user={email,name};}else{const d=db(),found=d.users.find(u=>u.email===email&&u.pass===pass);if(!found)return toast('Demo account not found. Create one first.');user={email:found.email,name:found.name};}admin=false;showApp()});
-$('#demoAdmin').onclick=()=>{user={email:'admin@watchloop.demo',name:'Admin'};admin=true;showApp()};
-$('#logoutBtn').onclick=()=>{user=null;admin=false;$('#appView').hidden=true;$('#authView').hidden=false;$('#logoutBtn').hidden=true};
-function showApp(){$('#authView').hidden=true;$('#appView').hidden=false;$('#logoutBtn').hidden=false;$('#welcomeTitle').textContent='Welcome, '+user.name;$('#userEmail').textContent=user.email;$('#avatar').textContent=user.name[0].toUpperCase();$('#adminSection').hidden=!admin;render()}
-const campaigns=[['◉','Product discovery','Explore a sample product information card.','+10'],['▣','Learning checkpoint','Read a short learning summary.','+15'],['✦','Community spotlight','Review a community feature preview.','+20']];
-function render(){const d=db();$('#balance').textContent=d.balance;$('#activityCount').textContent=d.activities.length;$('#pendingCount').textContent=d.requests.filter(r=>r.status==='Pending').length;$('#campaigns').innerHTML=campaigns.map((c,i)=>'<article class="campaign"><div class="campaign-icon">'+c[0]+'</div><div class="campaign-info"><strong>'+c[1]+'</strong><small>'+c[2]+'</small></div><span class="points">'+c[3]+' pts</span><button class="secondary" data-campaign="'+i+'">Try demo</button></article>').join('');document.querySelectorAll('[data-campaign]').forEach(b=>b.onclick=()=>record(+b.dataset.campaign));$('#history').innerHTML=d.activities.slice(-5).reverse().map(a=>'<div class="history-item"><span>'+a.title+'<br><small class="muted">'+new Date(a.date).toLocaleString()+'</small></span><span>+'+a.points+' pts</span></div>').join('')||'<p class="muted">No activity yet.</p>';renderRequests(d)}
-function record(i){const d=db(),c=campaigns[i];d.balance+=Number(c[3].replace('+',''));d.activities.push({title:c[1]+' (demo)',points:Number(c[3].slice(1)),date:new Date().toISOString()});save(d);render();toast('Demo activity added. No ad was viewed.')}
-$('#requestBtn').onclick=()=>{const d=db();d.requests.push({id:Date.now(),email:user.email,amount:d.balance,status:'Pending',date:new Date().toISOString()});save(d);render();toast('Demo review request submitted.')};
-function renderRequests(d){if(!admin)return;$('#requests').innerHTML=d.requests.length?d.requests.slice().reverse().map(r=>'<div class="request-row"><div><strong>'+r.email+'</strong><br><span class="muted">Demo balance snapshot: '+r.amount+' points · '+r.status+'</span></div><div class="request-actions">'+(r.status==='Pending'?'<button data-approve="'+r.id+'">Approve</button><button class="reject" data-reject="'+r.id+'">Reject</button>':'<span class="muted">'+r.status+'</span>')+'</div></div>').join(''):'<p class="muted">No review requests yet.</p>';document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>updateRequest(+b.dataset.approve,'Approved'));document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>updateRequest(+b.dataset.reject,'Rejected'))}
-function updateRequest(id,status){const d=db(),r=d.requests.find(x=>x.id===id);if(r)r.status=status;save(d);render();toast('Request '+status.toLowerCase()+'.')}
+import { Client, Account, TablesDB, Query, ID } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
+
+const CONFIG = {
+  endpoint: "https://sgp.cloud.appwrite.io/v1",
+  projectId: "watchloop-ads",
+  databaseId: "adsdb",
+  tableId: "ad_completions"
+};
+
+const client = new Client().setEndpoint(CONFIG.endpoint).setProject(CONFIG.projectId);
+const account = new Account(client);
+const tablesDB = new TablesDB(client);
+const $ = (selector) => document.querySelector(selector);
+let mode = "login";
+let currentUser = null;
+
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("show");
+  window.setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function setError(message = "") {
+  $("#authError").textContent = message;
+}
+
+function setBusy(busy) {
+  $("#authSubmit").disabled = busy;
+  $("#authSubmit").textContent = busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account";
+}
+
+function setMode(nextMode) {
+  mode = nextMode;
+  document.querySelectorAll(".tab").forEach((button) => {
+    button.classList.toggle("active", button.dataset.tab === mode);
+  });
+  $("#nameLabel").hidden = mode === "login";
+  $("#nameInput").required = mode === "signup";
+  $("#passwordInput").autocomplete = mode === "login" ? "current-password" : "new-password";
+  $("#authHint").textContent = mode === "login"
+    ? "Sign in with your Appwrite account."
+    : "Your account is created securely by Appwrite. Use a valid email and a password of at least 8 characters.";
+  setError();
+  setBusy(false);
+}
+
+document.querySelectorAll(".tab").forEach((button) => {
+  button.addEventListener("click", () => setMode(button.dataset.tab));
+});
+
+function showAuth() {
+  currentUser = null;
+  $("#appView").hidden = true;
+  $("#authView").hidden = false;
+  $("#logoutBtn").hidden = true;
+}
+
+async function showDashboard(user) {
+  currentUser = user;
+  $("#authView").hidden = true;
+  $("#appView").hidden = false;
+  $("#logoutBtn").hidden = false;
+  $("#welcomeTitle").textContent = "Welcome, " + (user.name || "User");
+  $("#userEmail").textContent = user.email;
+  $("#avatar").textContent = (user.name || user.email || "U").slice(0, 1).toUpperCase();
+  await loadVerifiedActivity();
+}
+
+async function loadVerifiedActivity() {
+  if (!currentUser) return;
+  try {
+    const result = await tablesDB.listRows({
+      databaseId: CONFIG.databaseId,
+      tableId: CONFIG.tableId,
+      queries: [Query.equal("userId", currentUser.$id), Query.limit(100)]
+    });
+    const rows = result.rows || result.documents || [];
+    const verified = rows.filter((row) => row.status === "verified");
+    const pending = rows.filter((row) => row.status === "pending");
+    $("#verifiedCount").textContent = String(verified.length);
+    $("#pendingCount").textContent = String(pending.length);
+    $("#history").innerHTML = verified.length
+      ? verified.slice(-8).reverse().map((row) => {
+          const date = row.completedAt ? new Date(row.completedAt).toLocaleString() : "Verified";
+          const label = String(row.campaignId || "Ad completion").replace(/[&<>"']/g, "");
+          return '<div class="history-item"><span>' + label + '<br><small class="muted">' + date + '</small></span><span>Verified</span></div>';
+        }).join("")
+      : '<p class="muted">No verified activity yet.</p>';
+  } catch (error) {
+    // The table intentionally has no public read access. A trusted server callback
+    // must create rows with read permission for the matching user.
+    $("#verifiedCount").textContent = "0";
+    $("#pendingCount").textContent = "0";
+    $("#history").innerHTML = '<p class="muted">Secure verification records will appear here once the ad provider callback is configured.</p>';
+    console.info("Activity is not available yet:", error?.message || error);
+  }
+}
+
+$("#authForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setError();
+  const email = $("#emailInput").value.trim().toLowerCase();
+  const password = $("#passwordInput").value;
+  const name = $("#nameInput").value.trim();
+
+  if (password.length < 8) {
+    setError("Password must contain at least 8 characters.");
+    return;
+  }
+
+  setBusy(true);
+  try {
+    if (mode === "signup") {
+      await account.create({ userId: ID.unique(), email, password, name });
+    }
+    await account.createEmailPasswordSession({ email, password });
+    const user = await account.get();
+    $("#passwordInput").value = "";
+    await showDashboard(user);
+    toast(mode === "signup" ? "Account created successfully." : "Signed in successfully.");
+  } catch (error) {
+    const message = error?.message || "Something went wrong. Please try again.";
+    setError(message);
+  } finally {
+    setBusy(false);
+  }
+});
+
+$("#logoutBtn").addEventListener("click", async () => {
+  try {
+    await account.deleteSession({ sessionId: "current" });
+  } catch (error) {
+    console.info("Session was already closed:", error?.message || error);
+  }
+  showAuth();
+  toast("You have been logged out.");
+});
+
+async function initialize() {
+  setMode("login");
+  try {
+    const user = await account.get();
+    await showDashboard(user);
+  } catch {
+    showAuth();
+  }
+}
+
+initialize();
