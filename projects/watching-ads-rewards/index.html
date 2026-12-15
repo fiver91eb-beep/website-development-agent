@@ -3,22 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f9fc">
-<meta name="description" content="Simple practical guides to web development, publishing websites and online safety.">
-<title>Digital Skills Hub | Web & Technology Guides</title>
+<meta name="theme-color" content="#10251d">
+<meta name="description" content="Beautiful Nature is a community photo gallery for discovering and sharing nature photography, landscapes, flowers, forests and wildlife.">
+<meta name="robots" content="index,follow">
+<title>Beautiful Nature — Nature Photo Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<!-- AdSense code can only be added after the site is registered in the owner's AdSense account. -->
 </head>
 <body>
-<header class="site-header"><a class="brand" href="./"><span class="brand-mark">D</span><span>Digital Skills Hub<small>LEARN • BUILD • GROW</small></span></a><span class="header-note">Practical technology guides</span></header>
-<main>
-<section class="hero"><div class="eyebrow">PRACTICAL TECHNOLOGY KNOWLEDGE</div><h1>Build your digital skills,<br><span>one clear step at a time.</span></h1><p>Beginner-friendly explanations of websites, web development and useful online tools—written to help you learn and create with confidence.</p></section>
-<section class="main-content" id="guides"><div class="section-heading"><div><div class="eyebrow">LEARNING LIBRARY</div><h2>Web & technology guides</h2></div></div>
-<article class="guide-card"><div class="guide-number">01</div><div><span class="category">WEB DEVELOPMENT</span><h3>How a website works: a beginner’s guide</h3><p>A website is a collection of files and services that work together. HTML describes the page structure, CSS controls its appearance, and JavaScript adds interaction. A browser requests these files from a web server and then displays the result.</p><h4>The three building blocks</h4><ul><li><b>HTML:</b> defines headings, paragraphs, images, links and forms.</li><li><b>CSS:</b> controls layout, spacing, colours, typography and responsive design.</li><li><b>JavaScript:</b> responds to actions, validates input and updates page content.</li></ul><p>For a first project, create a simple page with one heading, a short introduction and a navigation link. Add CSS after the structure is clear. Test the page at desktop and mobile widths. A useful next step is to build a small personal profile page and practise changing its layout.</p></div></article>
-<article class="guide-card"><div class="guide-number">02</div><div><span class="category">PUBLISHING</span><h3>Preparing a website before publishing</h3><p>Before publishing, check that every page has a clear purpose and that navigation works. Review spelling, test links, compress large images and make sure the layout is usable on a phone. A website should answer a real question or help visitors complete a useful task.</p><h4>Pre-launch checklist</h4><ul><li>Write original, useful content for the intended audience.</li><li>Use descriptive page titles and summaries.</li><li>Publish clear About and Privacy Policy information.</li><li>Use images you own or have permission to publish.</li><li>Test links, page loading and mobile layout.</li></ul><p>After launch, keep pages updated and fix broken links. Search engines may take time to discover and index new pages; publishing a site does not guarantee immediate search visibility. Keep a backup of the source files so you can restore the site if an update causes a problem.</p></div></article>
-<article class="guide-card"><div class="guide-number">03</div><div><span class="category">ONLINE SAFETY</span><h3>Simple ways to protect online accounts</h3><p>Use a different strong password for each important account. A password manager can help create and store unique passwords. Turn on two-step verification wherever it is available, especially for email, hosting and financial accounts.</p><h4>Make account security a habit</h4><ul><li>Never share passwords or one-time verification codes.</li><li>Check the website address before entering account details.</li><li>Keep your browser, phone and computer updated.</li><li>Review account recovery details and active sessions.</li><li>Be cautious with unexpected attachments and urgent messages.</li></ul><p>If you think an account has been compromised, change its password from the official website, end unfamiliar sessions and review recovery settings. If the same password was reused elsewhere, update those accounts too.</p></div></article>
-<article class="guide-card"><div class="guide-number">04</div><div><span class="category">WEBSITE PERFORMANCE</span><h3>Making a website load faster on mobile</h3><p>Large images, unnecessary scripts and slow hosting can make a page feel sluggish. Start by resizing images to the dimensions actually used on the page and choosing efficient formats such as WebP when supported. Avoid loading large libraries for a small feature.</p><h4>Practical improvements</h4><ul><li>Compress images before uploading them.</li><li>Remove unused CSS and JavaScript.</li><li>Use responsive layouts that work on narrow screens.</li><li>Limit third-party scripts and embeds.</li><li>Test pages on a real phone and a slower connection.</li></ul><p>Make one change at a time and test again. Performance tools can help identify large resources and layout delays, but always check that the site remains readable and usable after optimisation.</p></div></article>
-</section>
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="Beautiful Nature home"><span class="brand-icon">✿</span><span>Beautiful Nature<small>THE WORLD THROUGH YOUR LENS</small></span></a>
+  <nav><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <a class="upload-nav" href="#upload">Share a photo <span>＋</span></a>
+</header>
+<main id="home">
+  <section class="hero">
+    <div class="hero-copy"><span class="eyebrow">A LITTLE MORE NATURE, EVERY DAY</span><h1>Find beauty in<br><em>every wild corner.</em></h1><p>A growing community gallery for the landscapes, flowers, skies and wildlife that make our world extraordinary.</p><a class="primary-btn" href="#gallery">Explore the gallery <span>↓</span></a></div>
+    <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="mountain back"></div><div class="mountain front"></div><div class="hill"></div><div class="hero-caption">Nature is always worth a closer look.</div></div>
+  </section>
+  <section class="intro-row"><div><span class="eyebrow">COMMUNITY PHOTO COLLECTION</span><h2>Moments from the natural world</h2></div><p>Browse photos shared by visitors or add a favourite nature moment of your own.</p></section>
+  <section id="gallery" class="gallery-section">
+    <div class="gallery-toolbar"><div class="filters" role="group" aria-label="Filter gallery"><button class="filter active" data-filter="all">All photos</button><button class="filter" data-filter="landscape">Landscapes</button><button class="filter" data-filter="flowers">Flowers</button><button class="filter" data-filter="wildlife">Wildlife</button><button class="filter" data-filter="other">Other</button></div><span id="photoCount" class="photo-count">Loading photos…</span></div>
+    <div id="galleryGrid" class="gallery-grid" aria-live="polite"><div class="empty-state"><div class="empty-icon">✿</div><h3>Loading the gallery</h3><p>Please wait while we bring the photos together.</p></div></div>
+  </section>
+  <section id="upload" class="upload-section">
+    <div class="upload-copy"><span class="eyebrow">ADD TO THE COLLECTION</span><h2>Your view of nature<br><em>belongs here.</em></h2><p>Share a photo you took of a landscape, flower, plant, sky or animal. Please upload only images you own or have permission to share.</p><ul><li>JPG, PNG, WebP or GIF</li><li>Maximum file size: 10 MB</li><li>Choose a category and add a short caption</li></ul></div>
+    <form id="uploadForm" class="upload-card">
+      <label class="file-drop" for="photoFile"><span class="upload-symbol">↑</span><strong id="fileLabel">Choose a photo to upload</strong><small>Tap to select an image from your device</small><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+      <label class="field-label" for="photoCaption">Photo caption</label><input id="photoCaption" class="text-field" type="text" maxlength="90" placeholder="e.g. Morning light in the hills" required>
+      <label class="field-label" for="photoCategory">Category</label><select id="photoCategory" class="text-field"><option value="landscape">Landscape</option><option value="flowers">Flowers & plants</option><option value="wildlife">Wildlife</option><option value="other">Other nature</option></select>
+      <button id="uploadButton" class="primary-btn full" type="submit">Upload photo <span>↑</span></button>
+      <p id="uploadStatus" class="form-status" role="status">Uploads are public and may be visible to everyone.</p>
+    </form>
+  </section>
+  <section id="about" class="info-section"><span class="eyebrow">ABOUT BEAUTIFUL NATURE</span><h2>A shared space for appreciating nature.</h2><p>Beautiful Nature is an independent community photo gallery. Its purpose is simple: make it easy for people to share and discover photographs of the natural world. Visitors can browse public images and contribute their own photographs. We do not claim ownership of images uploaded by visitors; contributors are responsible for having the rights and permissions needed to share them.</p></section>
+  <section id="contact" class="contact-section"><div><span class="eyebrow">GET IN TOUCH</span><h2>Questions or feedback?</h2><p>For questions about the gallery or a photo that you believe should be reviewed, contact the site owner.</p></div><a class="secondary-btn" href="mailto:beautifulnature.gallery@gmail.com">Email the site owner</a></section>
+  <section id="privacy" class="privacy-section"><span class="eyebrow">PRIVACY & CONTENT</span><h2>Privacy policy</h2><p>When you upload a photo, the image file, caption and selected category are stored in the site's Appwrite storage service and may be publicly displayed. Do not upload private, sensitive or identifying images. The site does not ask visitors to create an account for gallery uploads. Basic technical information may be processed by the hosting and storage providers to operate and secure the service. If advertising is added in the future, third-party advertising providers may use cookies or similar technologies subject to their own policies and your applicable consent choices. You can contact the site owner to request review of content you submitted. This policy may be updated as the site changes.</p></section>
 </main>
-<footer class="site-footer"><span>© 2026 Digital Skills Hub</span><div><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a></div><p>Independent educational website. Not affiliated with Google.</p></footer>
+<footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-icon">✿</span><span>Beautiful Nature<small>THE WORLD THROUGH YOUR LENS</small></span></a><div class="footer-links"><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#privacy">Privacy Policy</a></div><p>© <span id="year"></span> Beautiful Nature. An independent community photo gallery.</p></footer>
+<div id="lightbox" class="lightbox" hidden><button id="closeLightbox" class="lightbox-close" aria-label="Close photo">×</button><button id="downloadPhoto" class="lightbox-download">Download photo ↓</button><img id="lightboxImage" alt=""><div id="lightboxCaption" class="lightbox-caption"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
 </body></html>
